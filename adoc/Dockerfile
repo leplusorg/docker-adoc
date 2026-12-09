@@ -19,7 +19,7 @@ RUN apk upgrade --no-cache \
     git=2.54.1-r0 \
     pipx=1.14.0-r0 \
     py3-pip=26.1.2-r1 \
-    python3=3.14.10-r2 \
+    python3=3.14.11-r0 \
     && apk cache --no-cache clean \
     && rm -rf /var/cache/apk/*
 
