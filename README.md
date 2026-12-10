@@ -6,7 +6,7 @@ Multi-platform Docker container with utilities to process AsciiDoc files (`ascii
 [![Docker Build](https://github.com/leplusorg/docker-adoc/workflows/Docker/badge.svg)](https://github.com/leplusorg/docker-adoc/actions?query=workflow:"Docker")
 [![Docker Stars](https://img.shields.io/docker/stars/leplusorg/adoc)](https://hub.docker.com/r/leplusorg/adoc)
 [![Docker Pulls](https://img.shields.io/docker/pulls/leplusorg/adoc)](https://hub.docker.com/r/leplusorg/adoc)
-[![Docker Version](https://img.shields.io/docker/v/leplusorg/adoc?sort=semver)](https://hub.docker.com/r/leplusorg/adoc)
+[![Docker Version](https://img.shields.io/github/v/release/leplusorg/docker-adoc?sort=semver)](https://hub.docker.com/r/leplusorg/adoc)
 [![OpenSSF Best Practices](https://bestpractices.coreinfrastructure.org/projects/10081/badge)](https://bestpractices.coreinfrastructure.org/projects/11218)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/leplusorg/docker-adoc/badge)](https://securityscorecards.dev/viewer/?uri=github.com/leplusorg/docker-adoc)
 
