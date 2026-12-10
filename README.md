@@ -3,11 +3,12 @@
 Multi-platform Docker container with utilities to process AsciiDoc files (`asciidoc`, `a2x`, `ascidoctor`...).
 
 [![Dockerfile](https://img.shields.io/badge/GitHub-Dockerfile-blue)](adoc/Dockerfile)
-[![Docker Build](https://github.com/leplusorg/docker-adoc/workflows/Docker/badge.svg)](https://github.com/leplusorg/docker-adoc/actions?query=workflow:"Docker")
+[![Docker Build](https://github.com/leplusorg/docker-adoc/actions/workflows/docker-build-push.yml/badge.svg?branch=main)](https://github.com/leplusorg/docker-adoc/actions?query=workflow:"Docker"+branch:main)
+[![Action Test](https://github.com/leplusorg/docker-adoc/actions/workflows/action-test.yml/badge.svg?branch=main)](https://github.com/leplusorg/docker-adoc/actions?query=workflow:"Action%20Test"+branch:main)
 [![Docker Stars](https://img.shields.io/docker/stars/leplusorg/adoc)](https://hub.docker.com/r/leplusorg/adoc)
 [![Docker Pulls](https://img.shields.io/docker/pulls/leplusorg/adoc)](https://hub.docker.com/r/leplusorg/adoc)
 [![Docker Version](https://img.shields.io/github/v/release/leplusorg/docker-adoc?sort=semver)](https://hub.docker.com/r/leplusorg/adoc)
-[![OpenSSF Best Practices](https://bestpractices.coreinfrastructure.org/projects/10081/badge)](https://bestpractices.coreinfrastructure.org/projects/11218)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/11218/badge)](https://www.bestpractices.dev/projects/11218)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/leplusorg/docker-adoc/badge)](https://securityscorecards.dev/viewer/?uri=github.com/leplusorg/docker-adoc)
 
 ## Example without using the filesystem
