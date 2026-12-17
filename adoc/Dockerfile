@@ -17,7 +17,7 @@ RUN apk upgrade --no-cache \
     coreutils=9.11-r3 \
     curl=8.24.0-r0 \
     git=2.56.1-r0 \
-    pipx=1.14.0-r0 \
+    pipx=1.18.16-r0 \
     py3-pip=26.2.1-r1 \
     python3=3.14.11-r0 \
     && apk cache --no-cache clean \
