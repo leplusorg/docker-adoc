@@ -13,7 +13,7 @@ SHELL ["/bin/ash", "-euo", "pipefail", "-c"]
 
 RUN apk upgrade --no-cache \
     && apk add --no-cache \
-    asciidoctor=2.0.26-r0 \
+    asciidoctor=2.0.26-r2 \
     coreutils=9.11-r3 \
     curl=8.24.0-r0 \
     git=2.56.1-r0 \
