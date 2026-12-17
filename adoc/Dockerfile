@@ -14,11 +14,11 @@ SHELL ["/bin/ash", "-euo", "pipefail", "-c"]
 RUN apk upgrade --no-cache \
     && apk add --no-cache \
     asciidoctor=2.0.26-r2 \
-    coreutils=9.11-r0 \
-    curl=8.23.0-r0 \
-    git=2.54.1-r0 \
+    coreutils=9.11-r3 \
+    curl=8.24.0-r0 \
+    git=2.56.1-r0 \
     pipx=1.14.0-r0 \
-    py3-pip=26.1.2-r1 \
+    py3-pip=26.2.1-r1 \
     python3=3.14.11-r0 \
     && apk cache --no-cache clean \
     && rm -rf /var/cache/apk/*
