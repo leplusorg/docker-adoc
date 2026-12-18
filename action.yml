@@ -1,8 +1,8 @@
 ---
-name: AsciiDoc
+name: AsciiDoc Tools
 description: >-
-  Run AsciiDoc tools (asciidoctor, asciidoc, a2x, git, curl...) from the
-  leplusorg/adoc container image inside a GitHub workflow.
+  Run asciidoctor, asciidoc, a2x and other AsciiDoc tools in a sandboxed,
+  signed leplusorg/adoc container.
 author: Thomas Leplus
 branding:
   icon: file-text
