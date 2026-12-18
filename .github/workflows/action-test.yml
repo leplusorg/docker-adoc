@@ -39,3 +39,8 @@ jobs:
           IFS=$'\n\t'
           test -s output.html
           grep -q "World from" output.html
+      - name: Check that the container has no network by default
+        uses: $/
+        with:
+          # With "--network none" the routing table is empty (header only).
+          args: test "$(wc -l < /proc/net/route)" -eq 1

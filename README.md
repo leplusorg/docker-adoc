@@ -64,9 +64,13 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Don't leave the workflow token in .git/config, where the container
+          # could read it from the mounted workspace.
+          persist-credentials: false
       - name: Convert AsciiDoc to HTML
-        uses: leplusorg/docker-adoc@v3.24.1
+        uses: leplusorg/docker-adoc@c81686754b6893e4e9956e74d6adfcea4465641b # v3.25.0
         with:
           args: asciidoctor -o output.html input.adoc
 ```
@@ -75,45 +79,114 @@ The command runs against your checked-out repository (`$GITHUB_WORKSPACE`),
 as the workflow's own user, so any files it produces (such as `output.html`
 above) are written back next to your sources and owned by the runner user.
 
+### Network access
+
+By default the container runs with **no network access** (`network: none`).
+This is enough for converting local files, and it means that even a
+compromised image or a malicious document could not send anything out of the
+runner.
+
+If your command needs the network, for example remote `include::` directives
+or images (with `allow-uri-read`), online diagram services such as Kroki, or
+running `git` or `curl`, enable it explicitly:
+
+```yaml
+- name: Convert AsciiDoc to HTML
+  uses: leplusorg/docker-adoc@c81686754b6893e4e9956e74d6adfcea4465641b # v3.25.0
+  with:
+    network: default
+    args: asciidoctor -a allow-uri-read -o output.html input.adoc
+```
+
+When a command fails while the network is disabled, the action logs a notice
+reminding you of this setting.
+
+> [!NOTE]
+> Releases up to and including `v3.25.0` defaulted to `network: default`. If
+> your build relied on network access and starts failing after an upgrade,
+> add `network: default` as shown above.
+
+### Keeping the workflow token out of the container
+
+The container only sees your workspace, not the workflow's environment or
+secrets. However, `actions/checkout` stores the workflow's `GITHUB_TOKEN` in
+`.git/config` by default, and that file is inside the mounted workspace. You
+can keep the token out of reach in either of these ways:
+
+- **Recommended:** set `persist-credentials: false` on `actions/checkout`, as in
+  the examples above, unless a later step needs to push with that token.
+- Keep the default `network: none`, so that even if the token can be read it
+  cannot be sent anywhere.
+
+Doing both gives the strongest protection. If you need both network access
+and persisted credentials, consider running this action before the steps that
+need the token, or checking out with a token that has only `contents: read`
+permission.
+
 ### Choosing the version
 
-The action runs the `leplusorg/adoc` image whose tag matches the ref you pin
-the action to: `leplusorg/docker-adoc@v3.24.1` runs image `leplusorg/adoc:3.24.1`.
+The action runs the `leplusorg/adoc` image matching the release you pin it to:
+`leplusorg/docker-adoc@v3.25.0` runs image `leplusorg/adoc:3.25.0`. The action
+reads the version from its own code (the base image version in
+[`adoc/Dockerfile`](adoc/Dockerfile), which is also what names each release),
+so pinning to the release's full commit SHA works the same way and is the
+safest option, since a SHA cannot be moved like a tag can:
+
+```yaml
+- uses: leplusorg/docker-adoc@c81686754b6893e4e9956e74d6adfcea4465641b # v3.25.0
+```
+
 Because the image version, the GitHub release and the Git tag are always the
-same value, pinning the action to a release gives you a reproducible tool set
-without any extra configuration. Any other ref (a branch, a commit SHA, or a
-local `./` checkout) falls back to the `latest` released image, and you can
-always select a specific tag explicitly with the `version` input.
+same value, pinning the action gives you a reproducible tool set without any
+extra configuration, and Dependabot or Renovate can update the pin (using the
+trailing `# v3.25.0` comment) with nothing else to keep in sync.
+
+A commit that is not a release (for example a branch, or `@main`) runs the
+image named by its own `adoc/Dockerfile`, which is normally the latest release
+before it. If that version has not been released yet (for example on a pull
+request that bumps the base image), the action logs a warning and uses the
+`latest` image instead. You can always select a specific tag explicitly with
+the `version` input.
 
 ### Inputs
 
-| Input     | Required | Default               | Description                                                                                                    |
-| --------- | -------- | --------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `args`    | yes      |                       | Command to run inside the container. Interpreted by `/bin/sh`, so pipes, redirects and multiple commands work. |
-| `version` | no       | pinned ref / `latest` | Tag of the `leplusorg/adoc` image to run, e.g. `3.24.1`.                                                       |
-| `workdir` | no       | `.`                   | Directory, relative to the workspace, in which to run the command.                                             |
-| `network` | no       | `default`             | Docker network mode. Set to `none` for a hermetic run with no network access.                                  |
+| Input     | Required | Default        | Description                                                                                                        |
+| --------- | -------- | -------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `args`    | yes      |                | Command to run inside the container. Interpreted by `/bin/sh`, so pipes, redirects and multiple commands work.     |
+| `version` | no       | pinned release | Tag of the `leplusorg/adoc` image to run, e.g. `3.25.0`.                                                           |
+| `workdir` | no       | `.`            | Directory, relative to the workspace, in which to run the command.                                                 |
+| `network` | no       | `none`         | Docker network mode. Set to `default` if the command needs network access (see [Network access](#network-access)). |
 
 ### Action security
 
 This action is designed to minimise supply-chain risk for its users:
 
 - It runs a **released, version-tagged** image of `leplusorg/adoc`. A full
-  version tag such as `3.24.1` only ever points at the single build that was
-  published for that release, so pinning the action to `@v3.24.1` gives you a
+  version tag such as `3.25.0` only ever points at the single build that was
+  published for that release, so pinning the action to `@v3.25.0` gives you a
   stable, reproducible image.
 - The `args` input is passed to the container through an environment variable
   and is **never interpolated into the runner's shell**, so it cannot inject
   commands into the runner. Your command is only ever evaluated inside the
   sandboxed container.
 - The container runs unprivileged (`--security-opt no-new-privileges`, mapped
-  to the workflow user), and its network can be disabled with `network: none`.
+  to the workflow user), and has **no network access by default**
+  (`network: none`), so nothing can be sent out of the runner unless you opt
+  in.
 
-For the strongest guarantees, pin the action to a specific release tag (or its
-commit SHA) rather than to `@main`:
+For the strongest guarantees, pin the action to the full commit SHA of a
+release (see [Choosing the version](#choosing-the-version)) rather than to a
+tag or to `@main`, and check out without persisting the
+workflow token (see
+[Keeping the workflow token out of the container](#keeping-the-workflow-token-out-of-the-container)):
 
 ```yaml
-- uses: leplusorg/docker-adoc@v3.24.1
+- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+  with:
+    persist-credentials: false
+- uses: leplusorg/docker-adoc@c81686754b6893e4e9956e74d6adfcea4465641b # v3.25.0
+  with:
+    args: asciidoctor -o output.html input.adoc
 ```
 
 Each `leplusorg/adoc` image is published and signed with [Sigstore](#sigstore)

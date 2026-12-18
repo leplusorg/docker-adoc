@@ -17,9 +17,9 @@ inputs:
     required: true
   version:
     description: >-
-      Tag of the leplusorg/adoc image to run, for example "3.24.1". Defaults to
-      the version this action was pinned to (a "vX.Y.Z" ref maps to image
-      "X.Y.Z"), falling back to "latest".
+      Tag of the leplusorg/adoc image to run, for example "3.25.0". Defaults to
+      the version of the action itself, whether it is pinned by tag or by
+      commit SHA, falling back to "latest" if that image is not published.
     required: false
     default: ""
   workdir:
@@ -30,10 +30,11 @@ inputs:
     default: "."
   network:
     description: >-
-      Docker network mode for the container. Use "none" for a hermetic run
-      with no network access.
+      Docker network mode for the container. Defaults to "none", a hermetic
+      run with no network access. Use "default" if the command needs the
+      network (remote includes or images, online diagram services, git, curl).
     required: false
-    default: default
+    default: none
 
 runs:
   using: composite
@@ -49,23 +50,25 @@ runs:
         INPUT_VERSION: ${{ inputs.version }}
         INPUT_WORKDIR: ${{ inputs.workdir }}
         INPUT_NETWORK: ${{ inputs.network }}
-        INPUT_REF: ${{ github.action_ref }}
+        ACTION_PATH: ${{ github.action_path }}
       run: |
         set -euo pipefail
         IFS=$'\n\t'
 
         # Resolve which image tag to run. Explicit "version" wins; otherwise
-        # derive it from the ref the action was pinned to (v3.24.1 -> 3.24.1)
-        # so that "uses: leplusorg/docker-adoc@vX.Y.Z" runs image "X.Y.Z" and
-        # the GitHub release and Docker Hub versions stay in lock-step. Any
-        # other ref (a branch, a commit SHA, a local "./" checkout) falls back
-        # to the released "latest" image.
+        # read it from the FROM line of the Dockerfile in the action's own
+        # checkout, exactly like the release workflow does. That way the
+        # version follows the action's code, so "@v3.25.0" and the commit SHA
+        # of that release both run image "3.25.0", and the GitHub release and
+        # Docker Hub versions stay in lock-step.
         version="${INPUT_VERSION}"
+        derived=false
         if [ -z "${version}" ]; then
-          case "${INPUT_REF:-}" in
-            v[0-9]*) version="${INPUT_REF#v}" ;;
-            *) version="latest" ;;
-          esac
+          version="$(\grep -e '^FROM' "${ACTION_PATH}/adoc/Dockerfile" 2>/dev/null | \head -n 1 | \sed -e 's/@.*$//; s/^.*://;' || true)"
+          if ! printf '%s' "${version}" | \grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            version="latest"
+          fi
+          derived=true
         fi
 
         # Reject anything that is not a valid Docker tag so the value can never
@@ -76,6 +79,16 @@ runs:
         fi
 
         image="leplusorg/adoc:${version}"
+
+        # A derived version may not be published yet, for example on a pull
+        # request that bumps the base image before its release exists. Only
+        # in that case, fall back to the latest released image.
+        if [ "${derived}" = true ] && [ "${version}" != latest ] && ! docker pull --quiet "${image}" > /dev/null; then
+          echo "::warning::Image ${image} is not available, using leplusorg/adoc:latest instead." >&2
+          image="leplusorg/adoc:latest"
+        fi
+
+        status=0
         docker run --rm \
           --network "${INPUT_NETWORK}" \
           --security-opt no-new-privileges \
@@ -84,4 +97,13 @@ runs:
           --workdir "/workspace/${INPUT_WORKDIR}" \
           --env HOME=/tmp \
           "${image}" \
-          sh -c "${INPUT_ARGS}"
+          sh -c "${INPUT_ARGS}" || status=$?
+
+        # The network is off by default, which makes commands that need it
+        # fail with obscure DNS or connection errors, so point at the fix.
+        # Exit code 125 is Docker itself failing (e.g. unknown image), which
+        # has nothing to do with the command's network access.
+        if [ "${status}" -ne 0 ] && [ "${status}" -ne 125 ] && [ "${INPUT_NETWORK}" = "none" ]; then
+          echo "::notice::The container has no network access (network: none is the default). If your command needs the network, set the action input 'network: default'." >&2
+        fi
+        exit "${status}"
