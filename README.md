@@ -70,7 +70,7 @@ jobs:
           # could read it from the mounted workspace.
           persist-credentials: false
       - name: Convert AsciiDoc to HTML
-        uses: leplusorg/docker-adoc@c81686754b6893e4e9956e74d6adfcea4465641b # v3.25.0
+        uses: leplusorg/docker-adoc@cf61b55eac775fc6b76322c16e3991698acd64f7 # v3.25.0
         with:
           args: asciidoctor -o output.html input.adoc
 ```
@@ -92,7 +92,7 @@ running `git` or `curl`, enable it explicitly:
 
 ```yaml
 - name: Convert AsciiDoc to HTML
-  uses: leplusorg/docker-adoc@c81686754b6893e4e9956e74d6adfcea4465641b # v3.25.0
+  uses: leplusorg/docker-adoc@cf61b55eac775fc6b76322c16e3991698acd64f7 # v3.25.0
   with:
     network: default
     args: asciidoctor -a allow-uri-read -o output.html input.adoc
@@ -102,9 +102,12 @@ When a command fails while the network is disabled, the action logs a notice
 reminding you of this setting.
 
 > [!NOTE]
-> Releases up to and including `v3.25.0` defaulted to `network: default`. If
+> Releases up to and including `v3.24.4` defaulted to `network: default`. If
 > your build relied on network access and starts failing after an upgrade,
-> add `network: default` as shown above.
+> add `network: default` as shown above. Those releases also picked the image
+> from the tag the action was pinned to, so when pinning one of them by commit
+> SHA, add `version` (for example `version: 3.24.4`) to avoid running the
+> `latest` image.
 
 ### Keeping the workflow token out of the container
 
@@ -133,7 +136,7 @@ so pinning to the release's full commit SHA works the same way and is the
 safest option, since a SHA cannot be moved like a tag can:
 
 ```yaml
-- uses: leplusorg/docker-adoc@c81686754b6893e4e9956e74d6adfcea4465641b # v3.25.0
+- uses: leplusorg/docker-adoc@cf61b55eac775fc6b76322c16e3991698acd64f7 # v3.25.0
 ```
 
 Because the image version, the GitHub release and the Git tag are always the
@@ -184,7 +187,7 @@ workflow token (see
 - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
   with:
     persist-credentials: false
-- uses: leplusorg/docker-adoc@c81686754b6893e4e9956e74d6adfcea4465641b # v3.25.0
+- uses: leplusorg/docker-adoc@cf61b55eac775fc6b76322c16e3991698acd64f7 # v3.25.0
   with:
     args: asciidoctor -o output.html input.adoc
 ```

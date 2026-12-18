@@ -4,6 +4,8 @@ name: Action Test
 on:
   push:
   pull_request:
+  release:
+    types: [published]
   schedule:
     - cron: "0 0 * * 0"
   workflow_dispatch:
@@ -44,3 +46,55 @@ jobs:
         with:
           # With "--network none" the routing table is empty (header only).
           args: test "$(wc -l < /proc/net/route)" -eq 1
+
+  published-action-test:
+    # Runs the released action the way users do, from the Marketplace
+    # reference rather than the local checkout. Dependabot bumps the pinned
+    # release below (and actions.lock) after each new release.
+    name: Test the published GitHub Action
+    runs-on: ubuntu-latest
+    permissions:
+      # Required to clone the repo to read the pinned release.
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Create a sample AsciiDoc file
+        shell: bash
+        run: |
+          set -euo pipefail
+          IFS=$'\n\t'
+          printf '= Hello\n\nWorld from *AsciiDoc*.\n' > input.adoc
+      - name: Convert the file with the published action
+        uses: leplusorg/docker-adoc@v3.25.0
+        with:
+          args: asciidoctor -o output.html input.adoc
+      - name: Check that the output was produced
+        shell: bash
+        run: |
+          set -euo pipefail
+          IFS=$'\n\t'
+          test -s output.html
+          grep -q "World from" output.html
+      - name: Check that the published action has no network by default
+        uses: leplusorg/docker-adoc@v3.25.0
+        with:
+          # With "--network none" the routing table is empty (header only).
+          args: test "$(wc -l < /proc/net/route)" -eq 1
+      - name: Check that the image of the pinned release was used
+        shell: bash
+        run: |
+          set -euo pipefail
+          IFS=$'\n\t'
+          # Read the pinned release from this workflow, so the check follows
+          # the Dependabot bumps of the "uses:" lines above.
+          expected="$(\grep -o -m 1 -E 'leplusorg/docker-adoc@v[0-9]+\.[0-9]+\.[0-9]+' .github/workflows/action-test.yml | \sed -e 's/^.*@v//')"
+          # The runner starts without any leplusorg/adoc image, so the only
+          # one present is the image the action ran (not a "latest" fallback).
+          actual="$(docker image ls --format '{{.Tag}}' leplusorg/adoc)"
+          echo "Expected image tag: ${expected}"
+          echo "Pulled image tags: ${actual}"
+          test -n "${expected}"
+          test "${actual}" = "${expected}"
