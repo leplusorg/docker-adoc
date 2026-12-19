@@ -1,6 +1,8 @@
 # AsciiDoc
 
-Multi-platform Docker container with utilities to process AsciiDoc files (`asciidoc`, `a2x`, `ascidoctor`...).
+Multi-platform Docker image and GitHub Action with utilities to process and convert AsciiDoc files for docs-as-code documentation (`asciidoc`, `a2x`, `asciidoctor`...).
+
+Use it as a [GitHub Action](#use-as-a-github-action) or as a [Docker image](https://hub.docker.com/r/leplusorg/adoc).
 
 [![Dockerfile](https://img.shields.io/badge/GitHub-Dockerfile-blue)](adoc/Dockerfile)
 [![Docker Build](https://github.com/leplusorg/docker-adoc/actions/workflows/docker-build-push.yml/badge.svg?branch=main)](https://github.com/leplusorg/docker-adoc/actions?query=workflow:"Docker"+branch:main)
