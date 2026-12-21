@@ -72,7 +72,7 @@ jobs:
           # could read it from the mounted workspace.
           persist-credentials: false
       - name: Convert AsciiDoc to HTML
-        uses: leplusorg/docker-adoc@cf61b55eac775fc6b76322c16e3991698acd64f7 # v3.25.0
+        uses: leplusorg/docker-adoc@f519420419907ed7ded41ec40d74f45d97363af4 # v3.25.0
         with:
           args: asciidoctor -o output.html input.adoc
 ```
@@ -94,7 +94,7 @@ running `git` or `curl`, enable it explicitly:
 
 ```yaml
 - name: Convert AsciiDoc to HTML
-  uses: leplusorg/docker-adoc@cf61b55eac775fc6b76322c16e3991698acd64f7 # v3.25.0
+  uses: leplusorg/docker-adoc@f519420419907ed7ded41ec40d74f45d97363af4 # v3.25.0
   with:
     network: default
     args: asciidoctor -a allow-uri-read -o output.html input.adoc
@@ -138,7 +138,7 @@ SHA works the same way and is the safest option, since a SHA cannot be moved
 like a tag can:
 
 ```yaml
-- uses: leplusorg/docker-adoc@cf61b55eac775fc6b76322c16e3991698acd64f7 # v3.25.0
+- uses: leplusorg/docker-adoc@f519420419907ed7ded41ec40d74f45d97363af4 # v3.25.0
 ```
 
 Because the image version, the GitHub release and the Git tag are always the
@@ -195,7 +195,7 @@ workflow token (see
 - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
   with:
     persist-credentials: false
-- uses: leplusorg/docker-adoc@cf61b55eac775fc6b76322c16e3991698acd64f7 # v3.25.0
+- uses: leplusorg/docker-adoc@f519420419907ed7ded41ec40d74f45d97363af4 # v3.25.0
   with:
     args: asciidoctor -o output.html input.adoc
 ```
