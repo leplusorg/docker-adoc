@@ -72,7 +72,7 @@ jobs:
           # could read it from the mounted workspace.
           persist-credentials: false
       - name: Convert AsciiDoc to HTML
-        uses: leplusorg/docker-adoc@f519420419907ed7ded41ec40d74f45d97363af4 # v3.25.0
+        uses: leplusorg/docker-adoc@d025a50fb1504a8ebb7c43944b9c2b714a8f9f20 # v2027.1.0
         with:
           args: asciidoctor -o output.html input.adoc
 ```
@@ -94,7 +94,7 @@ running `git` or `curl`, enable it explicitly:
 
 ```yaml
 - name: Convert AsciiDoc to HTML
-  uses: leplusorg/docker-adoc@f519420419907ed7ded41ec40d74f45d97363af4 # v3.25.0
+  uses: leplusorg/docker-adoc@d025a50fb1504a8ebb7c43944b9c2b714a8f9f20 # v2027.1.0
   with:
     network: default
     args: asciidoctor -a allow-uri-read -o output.html input.adoc
@@ -138,13 +138,13 @@ SHA works the same way and is the safest option, since a SHA cannot be moved
 like a tag can:
 
 ```yaml
-- uses: leplusorg/docker-adoc@f519420419907ed7ded41ec40d74f45d97363af4 # v3.25.0
+- uses: leplusorg/docker-adoc@d025a50fb1504a8ebb7c43944b9c2b714a8f9f20 # v2027.1.0
 ```
 
 Because the image version, the GitHub release and the Git tag are always the
 same value, pinning the action gives you a reproducible tool set without any
 extra configuration, and Dependabot or Renovate can update the pin (using the
-trailing `# v3.25.0` comment) with nothing else to keep in sync.
+trailing `# v2027.1.0` comment) with nothing else to keep in sync.
 
 Versions are calendar versions, `YYYY.M.PATCH`: the image is released every
 month with the package updates merged since the previous release, and the
@@ -195,7 +195,7 @@ workflow token (see
 - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
   with:
     persist-credentials: false
-- uses: leplusorg/docker-adoc@f519420419907ed7ded41ec40d74f45d97363af4 # v3.25.0
+- uses: leplusorg/docker-adoc@d025a50fb1504a8ebb7c43944b9c2b714a8f9f20 # v2027.1.0
   with:
     args: asciidoctor -o output.html input.adoc
 ```
