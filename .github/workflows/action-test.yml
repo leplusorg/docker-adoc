@@ -68,7 +68,7 @@ jobs:
           IFS=$'\n\t'
           printf '= Hello\n\nWorld from *AsciiDoc*.\n' > input.adoc
       - name: Convert the file with the published action
-        uses: leplusorg/docker-adoc@v3.25.0
+        uses: leplusorg/docker-adoc@v2027.1.0
         with:
           args: asciidoctor -o output.html input.adoc
       - name: Check that the output was produced
@@ -79,7 +79,7 @@ jobs:
           test -s output.html
           grep -q "World from" output.html
       - name: Check that the published action has no network by default
-        uses: leplusorg/docker-adoc@v3.25.0
+        uses: leplusorg/docker-adoc@v2027.1.0
         with:
           # With "--network none" the routing table is empty (header only).
           args: test "$(wc -l < /proc/net/route)" -eq 1
